@@ -158,12 +158,51 @@
 .fade-in-up {
   animation: fade-in-up 0.8s cubic-bezier(0.22, 1, 0.36, 1) both;
 }
+/* Soft glows as radial gradients: they look like a heavy blur() but cost almost nothing to paint on a phone. */
+.glow {
+  background: radial-gradient(closest-side, color-mix(in oklab, var(--glow) var(--glow-strength, 25%), transparent), transparent);
+}
+
+/* Transform only: a filter on the hero mockup made phones repaint the LCP text every frame. */
 @keyframes rise-in {
-  from { transform: translateY(32px) scale(0.985); filter: blur(8px); }
+  from { transform: translateY(32px) scale(0.985); }
   to { transform: none; filter: none; }
 }
 .rise-in {
   animation: rise-in 1s cubic-bezier(0.22, 1, 0.36, 1) both;
+}
+
+/* Small UI motion, CSS only (no animation library in the bundle) */
+@keyframes enter-blur {
+  from { transform: translateY(10px); filter: blur(6px); }
+  to { transform: none; filter: none; }
+}
+.enter-blur {
+  animation: enter-blur 0.45s cubic-bezier(0.22, 1, 0.36, 1) both;
+}
+@keyframes price-roll {
+  from { transform: translateY(100%); opacity: 0; }
+  to { transform: none; opacity: 1; }
+}
+.price-roll {
+  display: inline-block;
+  animation: price-roll 0.35s cubic-bezier(0.22, 1, 0.36, 1) both;
+}
+@keyframes pop-in {
+  from { opacity: 0; transform: translateY(8px) scale(0.98); }
+  to { opacity: 1; transform: none; }
+}
+.pop-in {
+  animation: pop-in 0.4s cubic-bezier(0.22, 1, 0.36, 1) both;
+}
+@keyframes wave-bar {
+  0%, 100% { transform: scaleY(0.35); }
+  25% { transform: scaleY(1); }
+  50% { transform: scaleY(0.5); }
+  75% { transform: scaleY(0.9); }
+}
+.wave-bar {
+  animation: wave-bar 1.4s ease-in-out infinite;
 }
 
 @media (prefers-reduced-motion: reduce) {

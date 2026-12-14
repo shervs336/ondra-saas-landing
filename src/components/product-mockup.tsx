@@ -1,8 +1,19 @@
 "use client";
 
-import { useEffect, useState } from "react";
-import { AnimatePresence, LazyMotion, domAnimation, m, useReducedMotion } from "motion/react";
+import { useEffect, useState, useSyncExternalStore } from "react";
 import { CheckIcon, SparklesIcon } from "lucide-react";
+
+// Entrances are CSS keyframes (.enter-blur, .wave-bar in globals.css), not an animation library:
+// that keeps about 200 KB of JavaScript off the critical path on phones.
+const REDUCE = "(prefers-reduced-motion: reduce)";
+function subscribeReduce(cb: () => void) {
+  const mq = window.matchMedia(REDUCE);
+  mq.addEventListener("change", cb);
+  return () => mq.removeEventListener("change", cb);
+}
+function useReducedMotion() {
+  return useSyncExternalStore(subscribeReduce, () => window.matchMedia(REDUCE).matches, () => false);
+}
 
 const transcript = [
   { who: "Maya", color: "bg-amber-400/90", text: "So the main question is whether we ship search in Q3 or push it." },
@@ -42,13 +53,12 @@ export function ProductMockup() {
   const actionCount = Math.max(0, s - transcript.length);
 
   return (
-    <LazyMotion features={domAnimation} strict>
     <div className="relative mx-auto w-full max-w-5xl">
-      <div aria-hidden className="absolute -inset-x-10 -top-10 -bottom-10 -z-10 rounded-[3rem] bg-glow/20 blur-3xl" />
+      <div aria-hidden className="glow absolute -inset-x-24 -inset-y-20 -z-10 [--glow-strength:22%]" />
       <div
         role="img"
         aria-label="Ondra app: a live meeting transcript on the left, AI summary and action items on the right"
-        className="overflow-hidden rounded-2xl border bg-surface/90 shadow-soft backdrop-blur-xl"
+        className="overflow-hidden rounded-2xl border bg-surface shadow-soft"
       >
         {/* Window chrome */}
         <div className="flex items-center gap-2 border-b px-4 py-3">
@@ -70,16 +80,10 @@ export function ProductMockup() {
               <Waveform active={!reduce} />
             </div>
             <ul className="mt-4 flex min-h-64 flex-col gap-4">
-              <AnimatePresence initial={false}>
-                {lines.map((l, i) => (
-                  <m.li
-                    key={i}
-                    initial={{ filter: "blur(6px)", y: 10 }}
-                    animate={{ filter: "blur(0px)", y: 0 }}
-                    exit={{ filter: "blur(6px)", opacity: 0 }}
-                    transition={{ duration: 0.45, ease: [0.22, 1, 0.36, 1] }}
-                    className="flex gap-3"
-                  >
+              {lines.map((l, i) => (
+                  // The first line is in the server HTML and must paint at once (it is the mobile LCP),
+                  // so only lines added later play the entrance.
+                  <li key={i} className={`flex gap-3 ${step > 0 || i > 0 ? "enter-blur" : ""}`}>
                     <span className={`grid size-7 shrink-0 place-items-center rounded-full text-[11px] font-semibold text-black/80 ${l.color}`}>
                       {l.who[0]}
                     </span>
@@ -87,9 +91,8 @@ export function ProductMockup() {
                       <p className="text-xs font-medium">{l.who}</p>
                       <p className="mt-0.5 text-sm leading-relaxed text-muted-foreground">{l.text}</p>
                     </div>
-                  </m.li>
-                ))}
-              </AnimatePresence>
+                  </li>
+              ))}
             </ul>
           </div>
 
@@ -99,15 +102,8 @@ export function ProductMockup() {
               <SparklesIcon className="size-3.5" /> Ondra notes
             </p>
             <div className="mt-4 min-h-64">
-              <AnimatePresence>
-                {showSummary ? (
-                  <m.div
-                    key="summary"
-                    initial={{ filter: "blur(6px)", y: 8 }}
-                    animate={{ filter: "blur(0px)", y: 0 }}
-                    exit={{ filter: "blur(6px)", opacity: 0 }}
-                    transition={{ duration: 0.5 }}
-                  >
+              {showSummary ? (
+                  <div key="summary" className="enter-blur">
                     <p className="text-sm font-medium">Decisions</p>
                     <ul className="mt-2 space-y-1.5">
                       {summary.map((t) => (
@@ -140,28 +136,20 @@ export function ProductMockup() {
                         </li>
                       ))}
                     </ul>
-                  </m.div>
+                  </div>
                 ) : (
-                  <m.div
-                    key="thinking"
-                    initial={{ filter: "blur(6px)" }}
-                    animate={{ filter: "blur(0px)" }}
-                    exit={{ filter: "blur(6px)", opacity: 0 }}
-                    className="space-y-2.5"
-                  >
+                  <div key="thinking" className={`space-y-2.5 ${step > 0 ? "enter-blur" : ""}`}>
                     <p className="text-sm text-muted-foreground">Listening and taking notes…</p>
                     {[80, 64, 72].map((w) => (
                       <div key={w} className="h-3 animate-pulse rounded-full bg-foreground/8" style={{ width: `${w}%` }} />
                     ))}
-                  </m.div>
+                  </div>
                 )}
-              </AnimatePresence>
             </div>
           </div>
         </div>
       </div>
     </div>
-    </LazyMotion>
   );
 }
 
@@ -170,12 +158,10 @@ function Waveform({ active }: { active: boolean }) {
   return (
     <div aria-hidden className="flex h-4 items-center gap-0.5">
       {bars.map((h, i) => (
-        <m.span
+        <span
           key={i}
-          className="w-0.5 rounded-full bg-accent"
-          style={{ height: `${h * 100}%` }}
-          animate={active ? { scaleY: [0.35, 1, 0.5, 0.9, 0.35] } : undefined}
-          transition={{ duration: 1.4, repeat: Infinity, delay: i * 0.09, ease: "easeInOut" }}
+          className={`w-0.5 rounded-full bg-accent ${active ? "wave-bar" : ""}`}
+          style={{ height: `${h * 100}%`, animationDelay: `${i * 0.09}s` }}
         />
       ))}
     </div>

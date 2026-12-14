@@ -8,7 +8,7 @@ export function Cta() {
         <div className="relative overflow-hidden rounded-3xl border bg-card px-6 py-16 text-center shadow-soft sm:px-16 sm:py-24">
           <div aria-hidden className="absolute inset-0 -z-0">
             <div className="bg-grid absolute inset-0 opacity-50 [mask-image:radial-gradient(ellipse_at_center,black_10%,transparent_70%)]" />
-            <div className="absolute bottom-[-55%] left-1/2 h-[360px] w-[640px] -translate-x-1/2 rounded-full bg-glow/15 blur-[110px]" />
+            <div className="absolute bottom-[-55%] left-1/2 h-[360px] w-[640px] -translate-x-1/2 glow [--glow-strength:20%]" />
           </div>
           <div className="relative flex flex-col items-center">
             <h2 className="font-serif text-4xl leading-[1.05] tracking-tight text-balance sm:text-6xl">

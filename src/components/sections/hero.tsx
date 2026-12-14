@@ -10,7 +10,7 @@ export function Hero() {
       {/* Background: grid + glow */}
       <div aria-hidden className="absolute inset-0 -z-10">
         <div className="bg-grid absolute inset-0 opacity-60 [mask-image:radial-gradient(ellipse_at_top,black_20%,transparent_70%)]" />
-        <div className="absolute top-[-20%] left-1/2 h-[600px] w-[900px] -translate-x-1/2 rounded-full bg-glow/25 blur-[120px]" />
+        <div className="glow absolute top-[-35%] left-1/2 h-[900px] w-[1200px] -translate-x-1/2 [--glow-strength:30%]" />
       </div>
 
       <div className="mx-auto flex max-w-3xl flex-col items-center text-center">

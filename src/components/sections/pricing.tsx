@@ -1,7 +1,6 @@
 "use client";
 
 import { useState } from "react";
-import { AnimatePresence, LazyMotion, domAnimation, m } from "motion/react";
 import { CheckIcon } from "lucide-react";
 import { Switch } from "@/components/ui/switch";
 import { Reveal } from "@/components/reveal";
@@ -37,9 +36,9 @@ const plans = [
 
 export function Pricing() {
   const [yearly, setYearly] = useState(true);
+  const [toggled, setToggled] = useState(false);
 
   return (
-    <LazyMotion features={domAnimation} strict>
     <section id="pricing" className="px-4 py-24 sm:py-32">
       <SectionHeading
         eyebrow="Pricing"
@@ -51,7 +50,10 @@ export function Pricing() {
         <label htmlFor="billing" className={yearly ? "text-muted-foreground" : ""}>
           Monthly
         </label>
-        <Switch id="billing" checked={yearly} onCheckedChange={setYearly} aria-label="Bill yearly" />
+        <Switch id="billing" checked={yearly} onCheckedChange={(v) => {
+            setYearly(v);
+            setToggled(true);
+          }} aria-label="Bill yearly" />
         <label htmlFor="billing" className={yearly ? "" : "text-muted-foreground"}>
           Yearly
         </label>
@@ -81,17 +83,10 @@ export function Pricing() {
                 <div className="mt-6 flex items-baseline gap-1">
                   <span className="font-serif text-5xl tracking-tight">$</span>
                   <span className="relative inline-flex h-14 overflow-hidden font-serif text-5xl leading-[3.5rem] tracking-tight">
-                    <AnimatePresence mode="popLayout" initial={false}>
-                      <m.span
-                        key={price}
-                        initial={{ y: "100%", opacity: 0 }}
-                        animate={{ y: 0, opacity: 1 }}
-                        exit={{ y: "-100%", opacity: 0 }}
-                        transition={{ duration: 0.35, ease: [0.22, 1, 0.36, 1] }}
-                      >
-                        {price}
-                      </m.span>
-                    </AnimatePresence>
+                    {/* A new key remounts the number, which replays the CSS roll-in. */}
+                    <span key={price} className={toggled ? "price-roll" : undefined}>
+                      {price}
+                    </span>
                   </span>
                   <span className="ml-1 text-sm text-muted-foreground">
                     {price === 0 ? "forever" : yearly ? "/ month, billed yearly" : "/ month"}
@@ -119,6 +114,5 @@ export function Pricing() {
         })}
       </div>
     </section>
-    </LazyMotion>
   );
 }
