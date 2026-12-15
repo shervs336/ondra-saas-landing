@@ -40,12 +40,12 @@ More in [`docs/screenshots`](docs/screenshots), including full-page captures in 
 | | Performance | Accessibility | Best Practices | SEO |
 |---|---|---|---|---|
 | Desktop | 100 | 100 | 100 | 100 |
-| Mobile (simulated slow 4G + 4× CPU) | ~75–85 | 100 | 100 | 100 |
+| Mobile (PageSpeed Insights) | 99 | 100 | 100 | 100 |
 
-Mobile performance varies run to run. Most of the remaining cost is React/Next.js startup on a throttled CPU.
+A mobile performance pass removed the animation library and the large blur filters. That cut about 22% of the JavaScript and 42% of the blocking time, measured as an A/B test with Lighthouse. The full write-up, including why local mobile scores mislead, is in [docs/performance.md](docs/performance.md).
 
 ## Stack ($0)
-Next.js 16 (App Router, Server Actions) · TypeScript · Tailwind CSS v4 · shadcn/ui (Base UI) · Motion · Lenis · Supabase free tier · Resend free tier · Vercel Hobby
+Next.js 16 (App Router, Server Actions) · TypeScript · Tailwind CSS v4 · shadcn/ui (Base UI) · CSS animations · Lenis · Supabase free tier · Resend free tier · Vercel Hobby
 
 ## Run locally
 ```bash
@@ -85,13 +85,15 @@ docs/
   screenshots/desktop/     # 1440px wide, 2× resolution
   screenshots/mobile/      # 390px wide, 3× resolution
   case-study.md
+  performance.md           # the mobile Lighthouse write-up
 ```
 
 ## What I learned
 - **Design tokens beat one-off colors.** Defining the palette once in OKLCH (warm ink for dark, warm paper for light) meant the light theme came almost for free: every component reads the same variables.
 - **Server Actions + `useActionState` make forms simple.** One server function handles validation, the database insert and the email, and the client gets pending, success and error states without a separate API route.
 - **Row-level security lets a public key be safe.** The waitlist key can only insert rows; nobody can read the list with it.
-- **Animation has a performance and accessibility cost.** Lighthouse caught that fading text with opacity fails contrast checks mid-animation, and that waiting on JavaScript to reveal the hero delayed the first paint. Moving the hero to CSS-only animations and lazy-loading Motion fixed both.
+- **Animation has a performance and accessibility cost.** Lighthouse caught that fading text with opacity fails contrast checks mid-animation, and that waiting on JavaScript to reveal the hero delayed the first paint. Moving the hero to CSS-only animations fixed both. Later I replaced Motion with CSS keyframes everywhere, and swapped big `blur()` glows for radial gradients that look the same but are far cheaper to paint.
+- **Measure mobile performance on the right hardware.** Local Lighthouse "mobile" multiplies your own CPU time by 4, so a busy laptop scored 60–76 while PageSpeed Insights scored 99. I now use PageSpeed for absolute numbers and local runs only for A/B comparisons.
 - **Deployment settings matter.** The first deploy served a 404 because Vercel built the project as a static site. Pinning the framework in `vercel.json` keeps that from drifting.
 
 _Edit these in your own words before sharing._

@@ -2,7 +2,7 @@
 
 **Role:** Design and development (solo)
 **Type:** SaaS marketing site / landing page
-**Stack:** Next.js 16, TypeScript, Tailwind CSS v4, shadcn/ui, Motion, Supabase, Resend, Vercel
+**Stack:** Next.js 16, TypeScript, Tailwind CSS v4, shadcn/ui, CSS animations, Supabase, Resend, Vercel
 **Links:** [Live site](https://ondra-saas-landing.vercel.app) · [Code](https://github.com/shervs336/ondra-saas-landing)
 
 ![Ondra landing page](thumbnail@2x.png)
@@ -37,7 +37,8 @@ The goal was a page that feels like a funded product's site, with a waitlist tha
 | Supabase row-level security with an insert-only policy | The public key can add emails but can never read the list, so a leaked key exposes nothing. |
 | Honeypot field + server-side validation | Blocks basic bots without a CAPTCHA that would hurt conversions. |
 | Demo mode when keys are missing | Anyone who clones the repo can run it immediately. |
-| CSS-only hero animation, lazy-loaded Motion elsewhere | The headline paints without waiting for JavaScript, which helps first paint on slow phones. |
+| CSS-only animations, no animation library | The headline paints without waiting for JavaScript, and removing Motion cut about 22% of the page's JavaScript. |
+| Radial gradients instead of `blur()` glows | They look almost identical and cost almost nothing to paint on a phone CPU. |
 | Dark theme by default, light theme saved per visitor | The dark theme shows the glow and depth best; a tiny inline script applies the saved theme before paint, so there's no flash. |
 
 ## Details worth noticing
@@ -55,7 +56,7 @@ The goal was a page that feels like a funded product's site, with a waitlist tha
 
 - Live at **ondra-saas-landing.vercel.app**, deployed from GitHub on every push.
 - Waitlist verified end to end in production: signups are stored, duplicates are detected, and confirmation emails send.
-- **Lighthouse:** Desktop 100 / 100 / 100 / 100. Mobile: Accessibility, Best Practices and SEO 100, Performance around 75–85 on a simulated slow phone.
+- **Lighthouse:** Desktop 100 / 100 / 100 / 100. Mobile on PageSpeed Insights: Performance 99, and 100 for Accessibility, Best Practices and SEO. A later performance pass cut 42% of the blocking time; see [performance.md](performance.md).
 - Fully responsive from 360px up, in both themes.
 
 | Mobile | Light theme |
@@ -64,6 +65,6 @@ The goal was a page that feels like a funded product's site, with a waitlist tha
 
 ## What I'd do next
 
-- Bring mobile performance closer to 100 by turning more sections into server-only components.
+- Cut React's startup cost on phones by turning more sections into server-only components (the FAQ and pricing still hydrate).
 - Add a referral link to the waitlist ("move up the list by inviting friends").
 - Add privacy-friendly analytics to measure the signup conversion rate.
